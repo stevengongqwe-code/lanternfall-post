@@ -423,6 +423,7 @@ const c = S.combat;
 if (!c || c.over) return;
 c.discard.push(...c.hand); c.hand = []; c.selected = null;
 const notes = [];
+const preWeak = c.weak, preVuln = c.vuln;
 for (const e of c.enemies) {
 if (e.hp <= 0) continue;
 if (e.ember > 0) {
@@ -432,6 +433,7 @@ e.ember = Math.max(0, e.ember - 1);
 if (e.hp <= 0) { notes.push(`${e.name} is delivered`); continue; }
 }
 const m = e.intent;
+e.block = 0;
 if (!m) continue;
 if (m.kind === "attack") {
 let dmg = m.dmg + e.might;
@@ -455,8 +457,8 @@ notes.push(`${e.name}: ${m.label}`);
 if (e.vuln > 0) e.vuln -= 1;
 if (e.weak > 0) e.weak -= 1;
 }
-if (c.vuln > 0) c.vuln -= 1;
-if (c.weak > 0) c.weak -= 1;
+if (preVuln > 0) c.vuln = Math.max(0, c.vuln - 1);
+if (preWeak > 0) c.weak = Math.max(0, c.weak - 1);
 S.log = notes.join(" · ") || "The valley holds its breath.";
 sfx.bell();
 if (S.hp <= 0) { S.hp = 0; c.over = true; S.screen = "defeat"; render(); return; }
